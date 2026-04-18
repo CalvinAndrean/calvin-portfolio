@@ -1,0 +1,62 @@
+{
+  "typography": {
+    "fontFamily": {
+      "primary": "Inter",
+      "monospace": "JetBrains Mono"
+    },
+    "typeScale": {
+      "display": {
+        "size": "72px/4.5rem",
+        "weight": 700,
+        "lineHeight": 1.1,
+        "letterSpacing": "-0.02em",
+        "usage": "Hero headline"
+      },
+      "h1": {
+        "size": "48px/3rem",
+        "weight": 700,
+        "lineHeight": 1.2,
+        "letterSpacing": "-0.02em",
+        "usage": "Section titles"
+      },
+      "h2": {
+        "size": "36px/2.25rem",
+        "weight": 600,
+        "lineHeight": 1.3,
+        "letterSpacing": "-0.02em",
+        "usage": "Subsection titles"
+      },
+      "h3": {
+        "size": "24px/1.5rem",
+        "weight": 600,
+        "lineHeight": 1.4,
+        "letterSpacing": "-0.02em",
+        "usage": "Card titles"
+      },
+      "bodyLarge": {
+        "size": "20px/1.25rem",
+        "weight": 400,
+        "lineHeight": 1.6,
+        "usage": "Lead paragraphs"
+      },
+      "body": {
+        "size": "16px/1rem",
+        "weight": 400,
+        "lineHeight": 1.6,
+        "usage": "Regular text"
+      },
+      "small": {
+        "size": "14px/0.875rem",
+        "weight": 400,
+        "lineHeight": 1.5,
+        "usage": "Captions, meta"
+      },
+      "tiny": {
+        "size": "12px/0.75rem",
+        "weight": 500,
+        "lineHeight": 1.4,
+        "usage": "Labels, tags"
+      }
+    }
+  }
+}

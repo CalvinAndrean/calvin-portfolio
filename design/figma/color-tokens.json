@@ -1,0 +1,20 @@
+{
+  "colors": {
+    "primary": {
+      "deepBlack": "#0a0a0a",
+      "pureWhite": "#ffffff",
+      "softGray": "#888888",
+      "lightGray": "#e5e5e5"
+    },
+    "accent": {
+      "electricBlue": "#3b82f6",
+      "neonCyan": "#06b6d4",
+      "purpleGlow": "#8b5cf6"
+    },
+    "gradients": {
+      "hero": "linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 50%, #0a0a0a 100%)",
+      "accent": "linear-gradient(90deg, #3b82f6 0%, #8b5cf6 100%)",
+      "glow": "radial-gradient(circle, rgba(59,130,246,0.15) 0%, transparent 70%)"
+    }
+  }
+}

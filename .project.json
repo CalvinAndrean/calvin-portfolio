@@ -1,0 +1,17 @@
+{
+  "name": "calvin-portfolio",
+  "type": "full",
+  "description": "Complete project with all agents",
+  "agents": [
+    "pm",
+    "finance",
+    "uiux",
+    "frontend",
+    "backend",
+    "qa",
+    "devops"
+  ],
+  "created": "2026-02-15T09:22:29.308393",
+  "status": "in_progress",
+  "current_phase": "execution"
+}

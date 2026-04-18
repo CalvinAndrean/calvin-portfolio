@@ -1,0 +1,2 @@
+#!/bin/bash
+GIT_WORK_TREE=/home/ubuntu/.openclaw/workspace/projects/calvin-portfolio git checkout -f
