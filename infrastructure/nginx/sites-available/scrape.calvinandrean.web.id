@@ -19,8 +19,8 @@ server {
     listen [::]:443 ssl http2;
     server_name scrape.calvinandrean.web.id;
 
-    ssl_certificate /etc/letsencrypt/live/calvinandrean.web.id/fullchain.pem;
-    ssl_certificate_key /etc/letsencrypt/live/calvinandrean.web.id/privkey.pem;
+    ssl_certificate /etc/letsencrypt/live/scrape.calvinandrean.web.id/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/scrape.calvinandrean.web.id/privkey.pem;
 
     access_log /var/log/nginx/scrape-access.log;
     error_log /var/log/nginx/scrape-error.log;

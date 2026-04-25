@@ -25,6 +25,24 @@ server {
     access_log /var/log/nginx/api-access.log;
     error_log /var/log/nginx/api-error.log;
 
+    # N8N Webhooks
+    location ~ ^/(webhook|webhook-test|form|form-test|form-waiting)/ {
+        proxy_pass http://n8n:5678;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "upgrade";
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Forwarded-Host $host;
+        proxy_set_header X-Forwarded-Port $server_port;
+
+        # Webhook specific settings
+        proxy_buffering off;
+        proxy_request_buffering off;
+    }
+
     # Proxy all to calvin-backend
     location / {
         proxy_pass http://calvin-backend:3001;
