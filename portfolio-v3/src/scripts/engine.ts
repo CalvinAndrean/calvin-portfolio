@@ -19,21 +19,22 @@ const PAL = { pink: '#ffa9cf', tomato: '#ff5a36', butter: '#ffc933', sky: '#a9d2
 export async function start() {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const capture = import.meta.env.DEV && location.search.includes('capture');
-  const small = innerWidth < 760;
+  // Same condition as the stylesheet's stacked layout: phones and upright tablets. The scenes are built for one layout, so crossing over (turning a tablet) starts afresh.
+  const stacked = matchMedia('(max-width: 759px), (max-width: 1100px) and (max-aspect-ratio: 1/1)'), small = stacked.matches; stacked.addEventListener?.('change', () => location.reload());
   await document.fonts.load('800 100px "Anybody Variable"', 'explain itself');
 
   const canvas = $<HTMLCanvasElement>('#stage')!;
   let renderer: THREE.WebGLRenderer;
-  try { renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'high-performance' }); } catch { return; }
+  try { renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'high-performance' }); } catch { document.documentElement.classList.add('flat'); $$('[data-bg]').forEach(s => { s.style.background = s.dataset.bg!; }); return; } // No WebGL: the stylesheet lays everything out as a plain page.
   let dpr = Math.min(devicePixelRatio, small ? 1.75 : 2);
   renderer.setPixelRatio(dpr); renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 1.02;
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
-  const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(35, 1, .1, 120);
+  const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(35, 1, .5, 120);
   const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(new RoomEnvironment(), .04).texture; scene.environmentIntensity = .62; pm.dispose();
   const sun = new THREE.DirectionalLight('#fff', 2.1); sun.position.set(-5, 9, 11); sun.castShadow = true;
   sun.shadow.mapSize.setScalar(small ? 1024 : 2048); Object.assign(sun.shadow.camera, { left: -13, right: 13, top: 11, bottom: -11, near: 1, far: 40 });
   sun.shadow.radius = 5; sun.shadow.bias = -.0004; sun.shadow.normalBias = .03; scene.add(sun);
-  const wall = new THREE.Mesh(new THREE.PlaneGeometry(80, 60), new THREE.ShadowMaterial({ opacity: .2, color: PAL.ink })); wall.position.z = -1.5; wall.receiveShadow = true; scene.add(wall);
+  const wall = new THREE.Mesh(new THREE.PlaneGeometry(80, 60), new THREE.ShadowMaterial({ opacity: .2, color: PAL.ink, depthWrite: false })); wall.position.z = -1.5; wall.receiveShadow = true; scene.add(wall);
 
   // ---------- Sections ----------
   const secs = $$('[data-scene]').map(el => ({ el, name: el.dataset.scene!, bg: new THREE.Color(el.dataset.bg), top: 0, h: 0 }));
@@ -95,10 +96,10 @@ export async function start() {
   if ($('[data-scene=map]')) {
     const col: Record<string, [string, string]> = { 'AI & automation': [PAL.pink, PAL.ink], Creative: [PAL.butter, PAL.ink], 'Apps & platforms': [PAL.sky, PAL.ink] };
     data.map.forEach(m => { const [c, k] = col[m.category] ?? [PAL.white, PAL.ink], b = block(SHORT[m.title] ?? m.title, .62, c, k);
-      const pos = new THREE.Vector3(m.pos[0] * (small ? 3.6 : 5.6), m.pos[1] * 3.7, m.pos[2] * 4); b.position.copy(pos); map.add(b); nodes.push({ b, pos, s: 1 }); });
+      const pos = new THREE.Vector3(m.pos[0] * (small ? 3 : 5.4), m.pos[1] * 3.7, m.pos[2] * 4); b.position.copy(pos); map.add(b); nodes.push({ b, pos, s: 1 }); });
     // Nudge near-duplicates apart vertically so neighbours stay legible.
     for (let t = 0; t < 60; t++) nodes.forEach((a, i) => nodes.forEach((b, j) => { if (j <= i) return; const dx = Math.abs(a.pos.x - b.pos.x), dy = a.pos.y - b.pos.y, need = .9; if (dx < (small ? 3.4 : 2.8) && Math.abs(dy) < need) { const m = (need - Math.abs(dy)) * .25 * (dy < 0 ? -1 : 1); a.pos.y += m; b.pos.y -= m; } }));
-    const top = Math.max(...nodes.map(n => Math.abs(n.pos.y))); nodes.forEach(n => { n.pos.y *= (small ? 4.3 : 3.7) / top; });
+    const top = Math.max(...nodes.map(n => Math.abs(n.pos.y))); nodes.forEach(n => { n.pos.y *= (small ? 4 : 3.7) / top; });
     map.add(lines); scene.add(map);
   }
   const setFocus = (i: number) => { if (i === focus) return; focus = i; const m = data.map[i], a = nodes[i].pos;
@@ -127,7 +128,8 @@ export async function start() {
   $('[data-scene=map]')?.addEventListener('click', e => { if (hover >= 0 && !(e.target as HTMLElement).closest('a,button')) location.href = `/work/${data.map[hover].slug}/`; });
 
   const resize = () => {
-    vw = innerWidth; vh = innerHeight; cam.aspect = vw / vh; cam.updateProjectionMatrix(); renderer.setSize(vw, vh, false); W = H * cam.aspect;
+    // Measure the canvas, not the window: its height stays put while a phone's address bar slides away. Resizing clears it, so only do that on a real change.
+    const nw = canvas.clientWidth, nh = canvas.clientHeight; if (nw !== vw || nh !== vh) { vw = nw; vh = nh; cam.aspect = vw / vh; cam.updateProjectionMatrix(); renderer.setSize(vw, vh, false); W = H * cam.aspect; }
     secs.forEach(s => { const r = s.el.getBoundingClientRect(); s.top = r.top + scrollY; s.h = r.height; });
     layoutHero();
     if (outs.length) { const g = .22, stack = title || small, sum = outs.reduce((t, o) => t + o.b.w + g, -g), widest = stack ? Math.max(...outs.map(o => o.b.w)) : sum, tall = stack ? outs.length * (2.5 + g) : 2.5;
@@ -149,16 +151,18 @@ export async function start() {
     root.style.setProperty('--stretch', (100 + clamp(Math.abs(vel) * 14, 0, 45)).toFixed(1));
     const css = '#' + bg.getHexString(); if (css !== shown) { shown = css; root.style.setProperty('--bg', css); }
 
-    let cx = sm.x * .5, cy = sm.y * .35, cz = D; look.set(0, 0, 0); wall.visible = !M.on || M.p > .98;
+    let cx = sm.x * .5, cy = sm.y * .35, cz = D; look.set(0, 0, 0); wall.visible = !M.on;
 
     // Hero
-    hero.visible = HR.on && HR.out < 1;
+    hero.visible = HR.on && (reduce ? HR.out < 1 : HR.p < 1);
     if (hero.visible) {
-      const q = reduce ? 0 : HR.p, line = ease(seg(q, .12, .5)), fly = ease(seg(q, .72, 1));
+      const q = reduce ? 0 : HR.p, line = ease(seg(q, .12, .5));
       if (reduce) hero.position.y = heroY + HR.out * H;
       ray.setFromCamera(mouse, cam); ray.ray.intersectPlane(plane, hit); hero.worldToLocal(hit); over = false;
       const tokenSpin = ease(seg(q, .24, .52)) * Math.PI;
       tokens.forEach((t, k) => {
+        // Leave one after another, upwards, and be gone before the next section starts to appear.
+        const f0 = seg(q, .76 + k * .025, .89 + k * .025), fly = f0 * f0, rise = fly * H * 1.7 / hero.scale.x;
         const w = k === 4 ? verbBlocks[verb].w : t.b.w, c = tmp.copy(t.home); if (k === 4) c.x += w / 2;
         const amp = reduce ? 0 : .04 + temp * temp * .13, dx = c.x + t.off.x - hit.x, dy = c.y + t.off.y - hit.y, inside = active && !reduce && q < .1 && Math.abs(dx) < w / 2 + .3 && Math.abs(dy) < 1.4;
         if (inside) over = true;
@@ -169,7 +173,7 @@ export async function start() {
         const X = c.x + t.off.x, Y = c.y + t.off.y + Math.sin(clock * 1.1 + k * 1.7) * amp + (1 - intro) * 9;
         const lx = (W / hero.scale.x) * (small ? .45 : .64) + Math.sin(k * 2.2) * (small ? .4 : .9), ly = (2 - k) * (small ? 2.35 : 1.8) - (small && k === 4 ? 1.1 : 0);
         const sc = small ? 1 : mix(1, .78, line);
-        t.b.position.set(mix(X, lx, line), mix(Y, ly, line), t.off.z + Math.sin(line * Math.PI) * 2 + fly * (9 + k * 1.7));
+        t.b.position.set(mix(X, lx, line), mix(Y, ly, line) + rise, t.off.z + Math.sin(line * Math.PI) * 2);
         t.b.scale.setScalar(sc);
         t.b.rotation.set((inside ? -dy * .22 : 0) + Math.sin(clock * .9 + k) * amp * .5 + (1 - intro) * 1.6, (k === 4 ? 0 : spin) + (inside ? dx * .1 : 0) + sm.x * .12 + fly * t.r * 1.5, t.r * amp * .9 + (1 - intro) * t.r + fly * t.r + clamp(vel * .06, -.2, .2) * t.r);
       });
@@ -182,24 +186,27 @@ export async function start() {
     // Map
     map.visible = M.on;
     if (M.on) {
-      const e = ease(M.inn), p = reduce ? .5 : M.p, a = -.6 + p * 1.2 + sm.x * .16, d = mix(46, small ? 34 : 21, e) - Math.sin(p * Math.PI) * (small ? 3 : 2.5) - M.out * 11;
+      const e = ease(M.inn), p = reduce ? .5 : M.p, a = -.6 + p * 1.2 + sm.x * .16, d = mix(46, small ? 34 : 21, e) - Math.sin(p * Math.PI) * (small ? 3 : 2.5);
       cx = Math.sin(a) * d; cz = Math.cos(a) * d; cy = 1.5 + sm.y * 1.2 - p; look.set(0, 0, 0);
       // Shift the picture, not the camera, so the map orbits its own centre beside the text.
-      cam.setViewOffset(vw, vh, small ? 0 : -vw * .125, small ? -vh * .055 : -vh * .02, vw, vh);
+      // It also enters and leaves together with its section, so it never covers a neighbour's text.
+      cam.setViewOffset(vw, vh, small ? 0 : -vw * .125, (small ? -vh * .075 : -vh * .02) + (M.out - (1 - M.inn)) * vh, vw, vh);
       cam.position.set(cx, cy, cz); cam.lookAt(look); cam.updateMatrixWorld();
       ray.setFromCamera(mouse, cam); const h = active && M.inn > .9 && M.out < .1 ? ray.intersectObjects(map.children.filter(c => c !== lines), true)[0] : undefined;
       hover = h ? nodes.findIndex(n => n.b === h.object.parent) : -1; document.body.classList.toggle('pointing', hover >= 0);
       setFocus(hover >= 0 ? hover : TOUR[Math.min(TOUR.length - 1, Math.floor(p * TOUR.length))]);
       const near = data.map[focus].near.map(([j]) => j);
-      nodes.forEach((n, i) => { n.s = damp(n.s, (i === focus ? 1.7 : near.includes(i) ? 1.1 : .8) * (small ? .85 : 1), 7, dt); const grow = reduce ? 1 : clamp(M.inn * 2.2 - (i % 6) * .16); n.b.scale.setScalar(n.s * ease(grow));
+      nodes.forEach((n, i) => { n.s = damp(n.s, (i === focus ? 1.5 : near.includes(i) ? 1.1 : .8) * (small ? .85 : 1), 7, dt); const grow = reduce ? 1 : clamp(M.inn * 2.2 - (i % 6) * .16); n.b.scale.setScalar(n.s * ease(grow));
         n.b.position.set(n.pos.x, n.pos.y + (reduce ? 0 : Math.sin(clock * .7 + i * 2) * .08), n.pos.z); n.b.quaternion.slerp(cam.quaternion, 1 - Math.exp(-5 * dt)); });
-      (lines.material as THREE.LineBasicMaterial).opacity = M.inn * (1 - M.out);
+      (lines.material as THREE.LineBasicMaterial).opacity = M.inn;
     } else if (hover >= 0) { hover = -1; document.body.classList.remove('pointing'); }
 
     // Sheet
     const U = tiles.u, solo = !forms; tiles.mesh.visible = (K.on || R.on || F.on) && F.out < 1;
     if (tiles.mesh.visible) {
-      const f = ease(F.inn), rp = reduce ? .5 : R.p, sh = solo ? 1 : ease(R.inn), k = reduce ? (K.p > .5 ? 1 : .3) : K.p;
+      // Phones stack text under the shape, so the shape leaves upwards with its own section and the next one rises in with the next.
+      let hop = 0, grow = 1; if (small) { if (solo) hop = R.out; else for (const t of [R.inn, F.inn]) if (t > 0 && t < 1) { if (t < .5) hop = t; else { hop = t - 1; grow = ease(seg(t, .52, .85)); } } }
+      const f = small ? +(F.inn >= .5) : ease(F.inn), rp = reduce ? .5 : R.p, sh = solo ? 1 : small ? +(R.inn >= .5) : ease(R.inn), k = reduce ? (K.p > .5 ? 1 : .3) : K.p;
       // Flagship: code, then docs, then knowledge, then whatever the chosen role needs.
       let core = 0, ask = 0;
       if (forms) {
@@ -216,9 +223,10 @@ export async function start() {
       const q = clamp(rp, 0, .9999) * 3, l = Math.floor(q), fr = q - l;
       U.uLay.value.set(l, Math.min(2, l + 1)); U.uScan.value = reduce ? 1 : seg(fr, .06, .62) + (fr > .62 ? .001 : 0); U.uFlip.value = l < 2 && !reduce ? seg(fr, .74, .99) : 0;
       U.uHeat.value = ease(seg(F.inn, .35, 1)); U.uFix.value = reduce ? (F.p > .4 ? 1 : 0) : seg(F.p, .14, .86); U.uTime.value = clock;
-      const s0 = small ? .5 : .82, s1 = small ? .5 : .86, kn = 1 - sh; sheet.scale.setScalar(mix(mix(s0, s1, f), small ? mix(.47, .2, ask) : .88, kn));
+      const s0 = small ? .5 : .82, s1 = small ? .5 : .86, kn = 1 - sh; sheet.scale.setScalar(mix(mix(s0, s1, f), small ? mix(.47, .2, ask) : .88, kn) * Math.max(grow, .001));
       sheet.position.set(mix(small ? 0 : W * .22, small ? 0 : W * .2, f), small ? H * mix(.2 + .02 * kn, .325, ask) : -H * .03, 0);
       sheet.position.y += (forms && !R.on ? -(1 - ease(K.inn)) * H * .3 : 0);
+      sheet.position.y += hop * H;
       const tilt = 1;
       sheet.rotation.set(mix(mix(-.62 * tilt, -.12, kn), -.1, f) - sm.y * .1, mix(mix(-.32 * tilt, -.34, kn), -.3, f) + sm.x * .16 + (reduce ? 0 : Math.sin(clock * .35) * 1.1 * core), mix(mix(.2 * tilt, 0, kn), 0, f));
       sheet.updateMatrixWorld();
@@ -229,10 +237,10 @@ export async function start() {
 
     // Outro
     outro.visible = O.on;
-    if (O.on) { outro.position.y = H * (title ? .13 : small ? .16 : .15) + (title ? O.out * H : 0); outs.forEach((o, i) => { const t = reduce ? 1 : title ? seg(clock, .15 + i * .16, 1.25 + i * .16) : seg(O.inn, .35 + i * .14, .86 + i * .14), bounce = gsap.parseEase('bounce.out')(t);
+    if (O.on) { outro.position.y = H * (title ? .13 : small ? .16 : .15) + (title ? O.out * H : 0); outs.forEach((o, i) => { const t = reduce ? 1 : title ? seg(clock, .15 + i * .16, 1.25 + i * .16) : seg(O.inn + O.p, .76 + i * .12, 1.26 + i * .12), bounce = gsap.parseEase('bounce.out')(t);
       o.b.position.set(o.x, o.y + (1 - bounce) * 9, 0); o.b.rotation.set(-sm.y * .16, sm.x * .22 + Math.sin(clock * .8 + i) * .04, (1 - t) * (i % 2 ? -.9 : .9) + (i % 2 ? .035 : -.03)); }); }
 
-    if (!M.on) { if (cam.view?.enabled) cam.clearViewOffset(); cam.position.set(cx, cy, cz); cam.lookAt(look); }
+    if (!M.on) { if (F.out > 0 && F.out < 1) cam.setViewOffset(vw, vh, 0, F.out * vh, vw, vh); else if (cam.view?.enabled) cam.clearViewOffset(); cam.position.set(cx, cy, cz); cam.lookAt(look); }
     renderer.render(scene, cam);
   };
   const tmpC = new THREE.Color(), tmpM = new THREE.Matrix4(), tmpR = new THREE.Ray();

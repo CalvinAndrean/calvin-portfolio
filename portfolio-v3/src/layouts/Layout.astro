@@ -18,7 +18,8 @@ const { title = 'Calvin Andrean, AI engineer', page = 'home', description = 'Cal
     <main id="main"><slot /></main>
     <script>
       import { start } from '../scripts/engine';
-      start();
+      import { startScroll } from '../scripts/scroll';
+      startScroll(); start();
       const dark = [...document.querySelectorAll('[data-dark]')];
       const io = new IntersectionObserver(es => es.forEach(e => document.body.classList.toggle('on-dark', e.isIntersecting)), { rootMargin: '-4% 0px -95% 0px' });
       dark.forEach(d => io.observe(d));

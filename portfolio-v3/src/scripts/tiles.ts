@@ -29,7 +29,7 @@ function form(k: number) {
 
 const HEAD = /* glsl */ `
 attribute vec3 aHome; attribute vec4 aRnd; attribute vec2 aMeta; attribute vec3 aHeat; attribute vec3 aPA; attribute vec3 aPB; attribute vec3 aCA; attribute vec3 aCB;
-uniform float uForm, uScan, uFix, uHeat, uTime, uMorph, uSheet, uFlip; uniform vec2 uLay; uniform vec3 uPointer; uniform vec3 cInk, cPaper, cOk, cMiss;
+uniform float uFall, uForm, uScan, uFix, uHeat, uTime, uMorph, uSheet, uFlip; uniform vec2 uLay; uniform vec3 uPointer; uniform vec3 cInk, cPaper, cOk, cMiss;
 varying vec3 vTile;
 mat3 rotAxis(vec3 a, float t){ a = normalize(a); float s = sin(t), c = cos(t), o = 1. - c;
   return mat3(o*a.x*a.x+c,o*a.x*a.y+a.z*s,o*a.z*a.x-a.y*s,o*a.x*a.y-a.z*s,o*a.y*a.y+c,o*a.y*a.z+a.x*s,o*a.z*a.x+a.y*s,o*a.y*a.z-a.x*s,o*a.z*a.z+c); }
@@ -52,7 +52,7 @@ void tile(){
   float d = distance(base.xy, uPointer.xy);
   tPos.z += ink * .05 + sin(flip * 3.1416) * .5 * sh + hit * .75 + done * field * .2 * (1. - uHeat) + uPointer.z * .8 * exp(-d * d * 1.6) + uHeat * aRnd.y * .16;
   float k = clamp((uFix * 1.14 - aOrd) / .14, 0., 1.);
-  tPos += vec3((aRnd.y - .5) * k * 6., -k * k * 17. + sin(k * 3.14) * .8, k * (2. + aRnd.z * 5.));
+  tPos += vec3((aRnd.y - .5) * k * 6., k * k * uFall + sin(k * 3.14) * .8, k * (2. + aRnd.z * 5.));
   tRot = rotAxis(aRnd.yzw - .5 + .001, (1. - f) * (4. + aRnd.x * 8.) + k * 9. + (sin(m * 3.1416) + sin(sh * 3.1416)) * (aRnd.x - .5) * 5.) * rotAxis(vec3(1., 0., 0.), flip * 3.14159);
   tScale = 1. - smoothstep(.92, 1., k);
   vec3 col = mix(mix(aCA, aCB, m), mix(sheetCol(dA, done), sheetCol(dB, 0.), step(.5, flip)), sh);
@@ -85,7 +85,7 @@ export function createTiles(light: boolean, forms?: Form[]) {
   const pair = (a: number, b: number) => { if (!forms || cur === a + '-' + b) return; cur = a + '-' + b;
     ([['aPA', forms[a].pos], ['aPB', forms[b].pos], ['aCA', forms[a].col], ['aCB', forms[b].col]] as const).forEach(([k, d]) => { const t = base.getAttribute(k) as THREE.BufferAttribute; t.copyArray(d); t.needsUpdate = true; }); };
 
-  const u = { uForm: { value: 0 }, uScan: { value: 0 }, uFix: { value: 0 }, uHeat: { value: 0 }, uTime: { value: 0 }, uMorph: { value: 0 }, uSheet: { value: 1 }, uFlip: { value: 0 }, uLay: { value: new THREE.Vector2(0, 1) }, uPointer: { value: new THREE.Vector3(99, 99, 0) },
+  const u = { uFall: { value: light ? 17 : -17 }, uForm: { value: 0 }, uScan: { value: 0 }, uFix: { value: 0 }, uHeat: { value: 0 }, uTime: { value: 0 }, uMorph: { value: 0 }, uSheet: { value: 1 }, uFlip: { value: 0 }, uLay: { value: new THREE.Vector2(0, 1) }, uPointer: { value: new THREE.Vector3(99, 99, 0) },
     cInk: { value: new THREE.Color(C.ink) }, cPaper: { value: new THREE.Color(C.paper) }, cOk: { value: new THREE.Color(C.ok) }, cMiss: { value: new THREE.Color(C.miss) } };
   const patch = (m: THREE.Material, color: boolean) => {
     m.onBeforeCompile = s => {
