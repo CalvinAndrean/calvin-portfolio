@@ -1,7 +1,7 @@
 // Loads every built page live: checks HTTP status, console errors, overflow, a rendered canvas and internal links. Then exercises the controls.
 import { chromium } from 'playwright-core';
 import { readdirSync } from 'node:fs'; import { homedir } from 'node:os';
-const base = homedir() + '/Library/Caches/ms-playwright/', dir = readdirSync(base).find(d => d.startsWith('chromium_headless_shell')), O = 'http://127.0.0.1:4322';
+const base = homedir() + '/Library/Caches/ms-playwright/', dir = readdirSync(base).find(d => d.startsWith('chromium_headless_shell')), O = process.argv[3] ?? 'http://127.0.0.1:4322';
 const b = await chromium.launch({ executablePath: `${base}${dir}/chrome-headless-shell-mac-arm64/chrome-headless-shell`, args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] });
 const paths = ['/', '/nope/', ...readdirSync('dist/work').map(d => `/work/${d}/`)], links = new Set(); let bad = 0; const fail = m => { bad++; console.log('FAIL', m); };
 const one = async (p, w) => { const page = await b.newPage({ viewport: { width: w, height: 800 } }); page.on('pageerror', e => fail(p + ' ' + e.message)); page.on('console', m => m.type() === 'error' && p !== '/nope/' && fail(p + ' ' + m.text().slice(0, 200)));
@@ -23,7 +23,7 @@ await page.evaluate(() => { const k = document.querySelector('.know'); scrollTo(
 await t('role tab switches panel', async () => { await page.getByRole('tab', { name: 'Product' }).click(); return page.locator('#panel-1').isVisible(); });
 await t('arrow key moves tabs', async () => { await page.keyboard.press('ArrowRight'); return page.locator('#panel-2').isVisible(); });
 await page.evaluate(() => document.querySelector('.finly').scrollIntoView({ block: 'center' })); await page.waitForTimeout(900);
-await t('finly split mode', async () => { await page.getByRole('button', { name: 'Split' }).click(); await page.waitForTimeout(2600); return (await page.locator('.ledger.four li:visible').count()) === 4; });
+await t('finly split mode', async () => { await page.getByRole('button', { name: 'Split', exact: true }).click(); await page.waitForTimeout(2600); return (await page.locator('.ledger.four li:visible').count()) === 4; });
 await page.screenshot({ path: process.argv[2] + '/finly-split.png' });
 await page.evaluate(() => { const k = document.querySelector('.map'); scrollTo(0, k.offsetTop + (k.offsetHeight - innerHeight) * .5); }); await page.waitForTimeout(1500);
 await t('map block opens a project', async () => { for (let y = 200; y < 700; y += 40) for (let x = 620; x < 1180; x += 70) { await page.mouse.move(x, y); await page.waitForTimeout(35); if (await page.evaluate(() => document.body.classList.contains('pointing'))) { await page.mouse.click(x, y); await page.waitForURL('**/work/**', { timeout: 4000 }).catch(() => {}); return page.url().includes('/work/'); } } return false; });
