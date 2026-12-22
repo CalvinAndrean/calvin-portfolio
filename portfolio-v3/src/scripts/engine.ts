@@ -237,8 +237,8 @@ export async function start() {
 
     // Outro
     outro.visible = O.on;
-    if (O.on) { outro.position.y = H * (title ? .13 : small ? .16 : .15) + (title ? O.out * H : 0); outs.forEach((o, i) => { const t = reduce ? 1 : title ? seg(clock, .15 + i * .16, 1.25 + i * .16) : seg(O.inn + O.p, .76 + i * .12, 1.26 + i * .12), bounce = gsap.parseEase('bounce.out')(t);
-      o.b.position.set(o.x, o.y + (1 - bounce) * 9, 0); o.b.rotation.set(-sm.y * .16, sm.x * .22 + Math.sin(clock * .8 + i) * .04, (1 - t) * (i % 2 ? -.9 : .9) + (i % 2 ? .035 : -.03)); }); }
+    if (O.on) { outro.position.y = H * (title ? .13 : small ? .16 : .15) + (title ? O.out * H : 0); outs.forEach((o, i) => { const t = reduce ? 1 : title ? seg(clock, .15 + i * .16, 1.25 + i * .16) : seg(O.inn + O.p, .84 + i * .12, 1.3 + i * .12), bounce = gsap.parseEase('bounce.out')(t);
+      o.b.visible = t > 0; o.b.position.set(o.x, o.y + (1 - bounce) * 9, 0); o.b.rotation.set(-sm.y * .16, sm.x * .22 + Math.sin(clock * .8 + i) * .04, (1 - t) * (i % 2 ? -.9 : .9) + (i % 2 ? .035 : -.03)); }); }
 
     if (!M.on) { if (F.out > 0 && F.out < 1) cam.setViewOffset(vw, vh, 0, F.out * vh, vw, vh); else if (cam.view?.enabled) cam.clearViewOffset(); cam.position.set(cx, cy, cz); cam.lookAt(look); }
     renderer.render(scene, cam);
@@ -246,7 +246,7 @@ export async function start() {
   const tmpC = new THREE.Color(), tmpM = new THREE.Matrix4(), tmpR = new THREE.Ray();
 
   // Warm-up: draw every scene once while the canvas is still hidden, so no shader compiles or texture uploads mid-scroll.
-  [hero, map, outro, tiles.mesh].forEach(o => { o.visible = true; }); verbBlocks.forEach(b => { b.visible = true; });
+  [hero, map, outro, tiles.mesh].forEach(o => { o.visible = true; }); verbBlocks.forEach(b => { b.visible = true; }); outs.forEach(o => { o.b.visible = true; });
   cam.position.set(0, 0, 40); await renderer.compileAsync(scene, cam); renderer.render(scene, cam);
   verbBlocks.forEach((b, i) => { b.visible = i === verb; });
 
