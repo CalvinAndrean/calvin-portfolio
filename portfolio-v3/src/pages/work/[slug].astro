@@ -1,6 +1,9 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import Roles from '../../components/Roles.astro';
+import Marked from '../../components/Marked.astro';
+import { badges } from '../../data/marks';
+import { icon } from '../../data/icons';
 import { projects } from '../../data/projects';
 import data from '../../data/generated.json';
 export const getStaticPaths = () => projects.map((p, i) => ({ params: { slug: p.slug }, props: { p, i } }));
@@ -16,8 +19,8 @@ const SHORT: Record<string, string> = { 'system-documentation': 'system|docs', '
     ? <section class="case-hero read" data-scene="read" data-bg="#ffc933"><div class="pin split"><h1 class="d">93% of anything</h1><p class="lede">{p.context}</p></div></section>
     : <section class="title" data-scene="title" data-bg={bg} data-words={SHORT[p.slug] ?? p.title}><h1 class="sr">{p.title}</h1><p class="lede">{p.context}</p><dl><div><dt>Role</dt><dd>{p.role.split('.')[0]}</dd></div><div><dt>{p.period === 'MOSTRANS' ? 'At' : 'When'}</dt><dd>{p.period}</dd></div></dl></section>}
   <section class="case-body" data-scene="body" data-bg="#e9f1ee">
-    <div><h2 class="d">{p.short}</h2><p>{p.summary}</p></div>
-    <ul class="flow">{p.nodes.map((n, k) => <li style={`background:${c[k % 7]}`}><h3 class="d">{n.label}</h3><p>{n.detail}</p></li>)}</ul>
+    <div><h2 class="d">{p.short}</h2><p><Marked p={p} text={p.summary} /></p></div>
+    <ul class="flow">{p.nodes.map((n, k) => <li style={`background:${c[k % 7]}`}><svg viewBox="0 0 24 24" aria-hidden="true"><path d={icon(n.label)} /></svg><h3 class="d">{n.label}</h3><p>{n.detail}</p></li>)}</ul>
     {flag && <>
       <div><h2 class="d">The hard part was the moving sprint</h2><p>Generating text was easy. Generating documentation from code while the sprint was still running was not. Code shows what changed, the brief explains why, and both kept moving.</p><p>So I designed the whole system end to end first, then worked down into the details and adjusted as we learned.</p></div>
       <div class="wide"><h2 class="d">One memory, three jobs</h2><Roles /></div>
@@ -27,8 +30,9 @@ const SHORT: Record<string, string> = { 'system-documentation': 'system|docs', '
         <div><h3 class="d">In progress</h3><p>Generated scenarios become browser tests that report pass or fail, with proof.</p></div>
         <div><h3 class="d">Planned</h3><p>Analysis and forecasting on the same knowledge.</p></div>
       </div></>}
-    {!flag && <div><h2 class="d">What I did</h2><ul class="did">{p.approach.map(a => <li>{a}</li>)}</ul></div>}
-    <div class="result"><p class="d">{p.outcome}</p>{p.stack.length > 0 && <p class="stack">Built with {p.stack.join(', ')}.</p>}</div>
+    {!flag && <div class="made"><div><h2 class="d">What I did</h2><ul class="did">{p.approach.map(a => <li>{a}</li>)}</ul></div>
+      <ul class="tech" aria-label="Built with">{badges(p).map((b, k) => <li style={`--c:${c[(k + i) % 5]};--k:${k}`}><span class="d">{b}</span></li>)}</ul></div>}
+    <div class="result"><p class="d"><Marked p={p} text={p.outcome} /></p></div>
   </section>
   <nav class="next" aria-label="Similar projects"><p>Closest in meaning</p>{near.map(n => <a class="d" href={`/work/${n.slug}/`}>{n.title}</a>)}</nav>
 </Layout>

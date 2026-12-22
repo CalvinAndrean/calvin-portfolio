@@ -48,7 +48,7 @@ export async function start() {
   const hero = new THREE.Group(), T = data.ids as Record<string, number[]>, tokens: { b: Block; home: THREE.Vector3; off: THREE.Vector3; vel: THREE.Vector3; r: number; i: number }[] = [];
   const mk = (t: string, c: string, k: string) => block(t, 2.1, c, k, String(T[t][0]));
   const VERBS = [['explain itself', 3.1], ['read any form', 2.9], ['plan the tests', 2.7], ['find the answer', 2.4], ['split the bill', 2.1]] as const;
-  let heroY = 0, verbBlocks: Block[] = [], verb = 0, temp = .7, held = 0, locked = -1, random = false, over = false, verbGroup = new THREE.Group();
+  let heroY = 0, phraseW = 0, verbBlocks: Block[] = [], verb = 0, temp = .7, held = 0, locked = -1, random = false, over = false, verbGroup = new THREE.Group();
   if ($('[data-scene=hero]')) {
     ([['I', PAL.white, PAL.ink], ['teach', PAL.butter, PAL.ink], ['software', PAL.tomato, PAL.ink], ['to', PAL.sky, PAL.ink]] as const).forEach(([t, c, k], i) => {
       const b = mk(t, c, k); hero.add(b); tokens.push({ b, home: new THREE.Vector3(), off: new THREE.Vector3(), vel: new THREE.Vector3(), r: Math.sin(i * 9.1), i }); });
@@ -68,12 +68,19 @@ export async function start() {
     hero.scale.setScalar(s); hero.position.set(-W / 2 + W * (small ? .05 : .055), small ? H * .16 : -H * .02, 0); heroY = hero.position.y;
   };
   const probs = () => { if (temp < .02) return VERBS.map((_, i) => +(i === 0)); const e = VERBS.map(([, l]) => Math.exp(l / temp)), s = e.reduce((a, b) => a + b); return e.map(x => x / s); };
-  const showProbs = () => probs().forEach((p, i) => { const li = $$('[data-verb]')[i]; if (!li) return; li.style.setProperty('--w', String(62 + p * 88)); li.querySelector('b')!.textContent = Math.round(p * 100) + '%'; li.toggleAttribute('data-on', i === verb); li.setAttribute('aria-pressed', String(i === locked)); if (!random) li.style.setProperty('--w', i === verb ? '112' : '78'); });
+  const showProbs = () => probs().forEach((p, i) => { const li = $$('[data-verb]')[i]; if (!li) return; li.style.setProperty('--p', (p * 100).toFixed(1)); li.querySelector('b')!.textContent = Math.round(p * 100) + '%'; li.toggleAttribute('data-on', i === verb); li.setAttribute('aria-pressed', String(i === locked)); });
   const setVerb = (i: number) => {
-    if (i !== verb && verbBlocks.length) { const a = verbBlocks[verb], b = verbBlocks[i]; b.visible = true; gsap.killTweensOf([a.rotation, a.scale, b.rotation, b.scale]);
-      const d = reduce ? 0 : .7;
-      gsap.to(a.rotation, { x: -Math.PI / 2, duration: d * .6, ease: 'power3.in' }); gsap.to(a.scale, { y: .3, x: .8, z: .3, duration: d * .6, ease: 'power3.in', onComplete: () => { a.visible = false; } });
-      gsap.fromTo(b.rotation, { x: Math.PI / 2 }, { x: 0, duration: d, delay: d * .45, ease: 'back.out(1.8)' }); gsap.fromTo(b.scale, { x: .8, y: .3, z: .3 }, { x: 1, y: 1, z: 1, duration: d, delay: d * .45, ease: 'back.out(1.8)' });
+    if (i !== verb && verbBlocks.length) { const a = verbBlocks[verb], b = verbBlocks[i]; phraseW ||= a.w;
+      // Words shrink away and grow back in place, one after another. Uniform scale only: squashing a block turns it into a tube.
+      verbBlocks.forEach(P => P.children.forEach(w => gsap.killTweensOf(w.scale)));
+      verbBlocks.forEach(P => { if (P !== a && P !== b) P.visible = false; });
+      const all = (P: Block) => P.children.map(w => w.scale), size = (s: number) => ({ x: s, y: s, z: s });
+      if (reduce) { a.visible = false; b.visible = true; all(b).forEach(s => s.setScalar(1)); }
+      else {
+        gsap.to(all(a), { ...size(.001), duration: .26, stagger: .05, ease: 'power2.in', onComplete: () => { a.visible = false; } });
+        all(b).forEach(s => s.setScalar(.001)); b.visible = true;
+        gsap.to(all(b), { ...size(1), duration: .62, delay: .24, stagger: .08, ease: 'back.out(1.25)' });
+      }
       verb = i; }
     showProbs();
   };
@@ -148,7 +155,6 @@ export async function start() {
     bg.copy(secs[0].bg); secs.forEach((s, i) => { if (i) bg.lerp(s.bg, ease(seg(sy, s.top - vh * .75, s.top - vh * .2))); });
     const HR = P('hero'), M = P('map'), R = P('read'), F = P('fix'), O = P(title ? 'title' : 'contact'), K = P('know');
     if (tokens.length && !reduce) bg.lerp(tmpC.set(PAL.sky), ease(seg(HR.p, .15, .4)) * (1 - ease(seg(HR.out, .2, .75))));
-    root.style.setProperty('--stretch', (100 + clamp(Math.abs(vel) * 14, 0, 45)).toFixed(1));
     const css = '#' + bg.getHexString(); if (css !== shown) { shown = css; root.style.setProperty('--bg', css); }
 
     let cx = sm.x * .5, cy = sm.y * .35, cz = D; look.set(0, 0, 0); wall.visible = !M.on;
@@ -159,23 +165,25 @@ export async function start() {
       const q = reduce ? 0 : HR.p, line = ease(seg(q, .12, .5));
       if (reduce) hero.position.y = heroY + HR.out * H;
       ray.setFromCamera(mouse, cam); ray.ray.intersectPlane(plane, hit); hero.worldToLocal(hit); over = false;
+      // Keep every phrase on the same left edge while its width changes, so nothing jumps sideways.
+      phraseW = phraseW ? damp(phraseW, verbBlocks[verb].w, 7, dt) : verbBlocks[verb].w; verbBlocks.forEach(P => { P.position.x = (P.w - phraseW) / 2; });
       const tokenSpin = ease(seg(q, .24, .52)) * Math.PI;
       tokens.forEach((t, k) => {
         // Leave one after another, upwards, and be gone before the next section starts to appear.
         const f0 = seg(q, .76 + k * .025, .89 + k * .025), fly = f0 * f0, rise = fly * H * 1.7 / hero.scale.x;
-        const w = k === 4 ? verbBlocks[verb].w : t.b.w, c = tmp.copy(t.home); if (k === 4) c.x += w / 2;
-        const amp = reduce ? 0 : .04 + temp * temp * .13, dx = c.x + t.off.x - hit.x, dy = c.y + t.off.y - hit.y, inside = active && !reduce && q < .1 && Math.abs(dx) < w / 2 + .3 && Math.abs(dy) < 1.4;
+        const w = k === 4 ? phraseW : t.b.w, c = tmp.copy(t.home); if (k === 4) c.x += w / 2;
+        const amp = reduce ? 0 : .035, dx = c.x + t.off.x - hit.x, dy = c.y + t.off.y - hit.y, inside = active && !reduce && q < .1 && Math.abs(dx) < w / 2 + .3 && Math.abs(dy) < 1.4;
         if (inside) over = true;
         // Spring: pushed away from the pointer, always pulled home.
         t.vel.x += ((inside ? Math.sign(dx) * .16 : 0) - t.off.x) * 130 * dt; t.vel.y += ((inside ? dy * .1 : 0) - t.off.y) * 130 * dt; t.vel.z += ((inside ? -.55 : 0) - t.off.z) * 130 * dt;
         t.vel.multiplyScalar(Math.exp(-9 * dt)); t.off.addScaledVector(t.vel, dt);
-        const intro = reduce ? 1 : 1 - Math.pow(1 - seg(clock, .15 + k * .11, 1.25 + k * .11), 4), spin = ease(seg(q, .1 + k * .035, .38 + k * .035)) * Math.PI;
-        const X = c.x + t.off.x, Y = c.y + t.off.y + Math.sin(clock * 1.1 + k * 1.7) * amp + (1 - intro) * 9;
+        const intro = reduce ? 1 : 1 - Math.pow(1 - seg(clock, .05 + k * .08, .75 + k * .08), 4), spin = ease(seg(q, .1 + k * .035, .38 + k * .035)) * Math.PI;
+        const X = c.x + t.off.x, Y = c.y + t.off.y + Math.sin(clock * 1.1 + k * 1.7) * amp - (1 - intro) * .7;
         const lx = (W / hero.scale.x) * (small ? .45 : .64) + Math.sin(k * 2.2) * (small ? .4 : .9), ly = (2 - k) * (small ? 2.35 : 1.8) - (small && k === 4 ? 1.1 : 0);
         const sc = small ? 1 : mix(1, .78, line);
         t.b.position.set(mix(X, lx, line), mix(Y, ly, line) + rise, t.off.z + Math.sin(line * Math.PI) * 2);
-        t.b.scale.setScalar(sc);
-        t.b.rotation.set((inside ? -dy * .22 : 0) + Math.sin(clock * .9 + k) * amp * .5 + (1 - intro) * 1.6, (k === 4 ? 0 : spin) + (inside ? dx * .1 : 0) + sm.x * .12 + fly * t.r * 1.5, t.r * amp * .9 + (1 - intro) * t.r + fly * t.r + clamp(vel * .06, -.2, .2) * t.r);
+        t.b.scale.setScalar(Math.max(.001, sc * intro));
+        t.b.rotation.set((inside ? -dy * .22 : 0) + Math.sin(clock * .9 + k) * amp * .5, (k === 4 ? 0 : spin) + (inside ? dx * .1 : 0) + sm.x * .12 + fly * t.r * 1.5, t.r * amp * .9 + fly * t.r + clamp(vel * .06, -.2, .2) * t.r);
       });
       verbBlocks.forEach(P => P.children.forEach(b => { b.rotation.y = tokenSpin; }));
       // Rotate only while the visitor is resting at the top: not scrolling, hovering or holding a phrase.
@@ -202,7 +210,7 @@ export async function start() {
     } else if (hover >= 0) { hover = -1; document.body.classList.remove('pointing'); }
 
     // Sheet
-    const U = tiles.u, solo = !forms; tiles.mesh.visible = (K.on || R.on || F.on) && F.out < 1;
+    const U = tiles.u, solo = !forms; tiles.mesh.visible = (K.inn > .04 && K.on || R.on || F.on) && F.out < 1;
     if (tiles.mesh.visible) {
       // Phones stack text under the shape, so the shape leaves upwards with its own section and the next one rises in with the next.
       let hop = 0, grow = 1; if (small) { if (solo) hop = R.out; else for (const t of [R.inn, F.inn]) if (t > 0 && t < 1) { if (t < .5) hop = t; else { hop = t - 1; grow = ease(seg(t, .52, .85)); } } }
@@ -218,14 +226,14 @@ export async function start() {
         ask = ease(m3) * (1 - sh); core = m2 * (1 - m3) * (1 - sh);
       }
       U.uSheet.value = sh;
-      U.uForm.value = reduce ? 1 : solo ? seg(clock, .1, 1.9) : seg(K.inn * .5 + K.p * 5, .15, 1);
+      U.uForm.value = reduce ? 1 : solo ? seg(clock, .1, 1.9) : 1;
       // Reader: scan a layout, then every tile flips over to the next one.
       const q = clamp(rp, 0, .9999) * 3, l = Math.floor(q), fr = q - l;
       U.uLay.value.set(l, Math.min(2, l + 1)); U.uScan.value = reduce ? 1 : seg(fr, .06, .62) + (fr > .62 ? .001 : 0); U.uFlip.value = l < 2 && !reduce ? seg(fr, .74, .99) : 0;
       U.uHeat.value = ease(seg(F.inn, .35, 1)); U.uFix.value = reduce ? (F.p > .4 ? 1 : 0) : seg(F.p, .14, .86); U.uTime.value = clock;
       const s0 = small ? .5 : .82, s1 = small ? .5 : .86, kn = 1 - sh; sheet.scale.setScalar(mix(mix(s0, s1, f), small ? mix(.47, .2, ask) : .88, kn) * Math.max(grow, .001));
       sheet.position.set(mix(small ? 0 : W * .22, small ? 0 : W * .2, f), small ? H * mix(.2 + .02 * kn, .325, ask) : -H * .03, 0);
-      sheet.position.y += (forms && !R.on ? -(1 - ease(K.inn)) * H * .3 : 0);
+      sheet.position.y += (forms && !R.on ? (1 - seg(K.inn, .04, 1)) ** 1.7 * H * 1.2 : 0); // comes down from the top, already in one piece
       sheet.position.y += hop * H;
       const tilt = 1;
       sheet.rotation.set(mix(mix(-.62 * tilt, -.12, kn), -.1, f) - sm.y * .1, mix(mix(-.32 * tilt, -.34, kn), -.3, f) + sm.x * .16 + (reduce ? 0 : Math.sin(clock * .35) * 1.1 * core), mix(mix(.2 * tilt, 0, kn), 0, f));

@@ -1,0 +1,5 @@
+---
+import { highlight } from '../data/marks';
+const { p, text } = Astro.props;
+---
+{highlight(p, text).map(r => r.on ? <mark class="hl">{r.t}</mark> : <>{r.t}</>)}

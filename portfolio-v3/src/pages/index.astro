@@ -15,6 +15,7 @@ const colors = ['var(--butter)', 'var(--sky)', 'var(--pink)', '#ff8f75', '#8fdcb
       <div class="sampler">
         <label for="temperature">Temperature <output id="temp-out">0.7</output></label>
         <input id="temperature" type="range" min="0" max="2" step="0.1" value="0.7" />
+        <p class="hint">Low plays it safe. High takes chances.</p>
         <ul>{verbs.map(v => <li><button type="button" data-verb>{v}<b></b></button></li>)}</ul>
       </div>
     </div>
@@ -55,7 +56,7 @@ const colors = ['var(--butter)', 'var(--sky)', 'var(--pink)', '#ff8f75', '#8fdcb
       <div class="portrait"><img src="/img/calvin.webp" width="610" height="620" alt="Calvin Andrean" loading="lazy" /><span class="key d" aria-hidden="true">Calvin</span></div>
       <div class="jobs">
         <div><h3 class="d">MOSTRANS Global Digilog</h3><p>AI engineering since August 2024. Knowledge systems, agents, two OCR projects as tech lead, and freight integrations.</p></div>
-        <div><h3 class="d">GUE Ecosystem</h3><p>Frontend engineer, August 2023 to January 2024. React Native work on Doctor2Doctor.</p></div>
+        <div><h3 class="d">GUE Ecosystem, DEXA Group</h3><p>Frontend engineer intern, August 2023 to January 2024. React Native work on Doctor2Doctor.</p></div>
         <div><h3 class="d">Universitas Atma Jaya Yogyakarta</h3><p>Computer science, cum laude. President of the student association, 2021 to 2022.</p></div>
       </div>
     </div>

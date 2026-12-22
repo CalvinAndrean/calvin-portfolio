@@ -94,9 +94,9 @@ export const projects: Project[] = [
   },
   {
     slug: 'doctor2doctor', title: 'Doctor2Doctor', short: 'Contributing to a product in people’s hands.',
-    category: 'Apps & platforms', period: 'Aug 2023 to Jan 2024', kind: 'mobile',
-    summary: 'React Native frontend contributions during development and production at GUE ECOSYSTEM.',
-    role: 'Frontend engineer · team contributor', context: 'Working on an existing mobile product means collaborating with the team and addressing issues across development and production.',
+    category: 'Apps & platforms', period: 'Aug 2023 to Jan 2024, as an intern at GUE Ecosystem, DEXA Group', kind: 'mobile',
+    summary: 'React Native frontend contributions during development and production at GUE Ecosystem.',
+    role: 'Frontend engineer intern', context: 'Working on an existing mobile product means collaborating with the team and addressing issues across development and production.',
     approach: ['Contribute to the Doctor2Doctor mobile frontend using React Native.', 'Work within an agile workflow using Atlassian tools.', 'Trace and resolve bugs identified by QA during development and production.'],
     outcome: 'Frontend development and QA-driven fixes for the Doctor2Doctor mobile application.',
     stack: ['React Native', 'Atlassian', 'Agile', 'QA collaboration'],
