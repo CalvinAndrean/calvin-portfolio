@@ -1,0 +1,147 @@
+import { work } from './work.ts';
+export type Node = { label: string; type: string; detail: string };
+export type Project = {
+  slug: string; title: string; short: string; category: string; period: string;
+  summary: string; role: string; context: string; approach: string[]; outcome: string;
+  stack: string[]; kind: 'system' | 'creative' | 'mobile' | 'data' | 'network';
+  nodes: Node[]; edges?: [number, number][];
+};
+const node = (label: string, type: string, detail: string): Node => ({ label, type, detail });
+
+// Personal, client and academic projects. Claims come from the CV.
+export const projects: Project[] = [
+  ...work,
+  {
+    slug: 'finly', title: 'Finly', short: 'Text it, snap it or say it.',
+    category: 'AI & automation', period: 'Jul to Aug 2025', kind: 'mobile',
+    summary: 'A WhatsApp finance assistant that records spending from chat messages, receipt photos and voice notes, and splits the bill.',
+    role: 'Developer', context: 'People do not describe spending in neat rows. They write “tj 3500”, photograph a receipt, or say it out loud.',
+    approach: ['Understand informal messages, receipt photos and voice notes.', 'Clean up names and pick a category, so “tj” becomes Transjakarta under Transportation.', 'Split a bill between people and report spending in the chat.'],
+    outcome: 'Message text is masked before it reaches the language model, and transactions are encrypted before they are stored.',
+    stack: ['WhatsApp', 'LLM parsing', 'OCR', 'Speech to text'],
+    nodes: [node('Say it your way', 'INPUT', 'Text, a receipt photo or a voice note.'), node('Tidy up', 'LLM', 'Names, amounts and categories are worked out for you.'), node('Split it', 'BILL', 'Divide a bill between everyone at the table.'), node('See it', 'REPORT', 'Income and expense reports, in the same chat.')],
+  },
+  {
+    slug: 'ai-content-creation', title: 'AI Content Creation', short: 'An idea, frame by frame.',
+    category: 'Creative', period: 'Mar to Jul 2026', kind: 'creative',
+    summary: 'An end-to-end AI video workflow for Clayformation, turning informational ideas into short-form TikTok content.',
+    role: 'Workflow builder & content creator',
+    context: 'A short video brings together several different creative decisions: the idea, the story, the visual direction, and the voice.',
+    approach: ['Use AI to develop ideas and break a story into scenes.', 'Write scene-specific prompts and produce voiceovers with ElevenLabs.', 'Generate video with Veo through Flow and assemble short informational content for TikTok.'],
+    outcome: 'A complete production workflow spanning ideation, scene planning, voiceover, and video creation.',
+    stack: ['ElevenLabs', 'Veo', 'Flow', 'Prompt design'],
+    nodes: [node('The idea', 'STORY', 'Develop an informational topic into a short story for Clayformation.'), node('Scene direction', 'STORYBOARD', 'Break the idea into scenes and write a prompt for each visual moment.'), node('Voice & motion', 'PRODUCTION', 'Produce narration with ElevenLabs and video with Veo through Flow.'), node('Final cut', 'TIKTOK', 'Bring the scenes and narration together as short informational content.')],
+  },
+  {
+    slug: 'cognava', title: 'Cognava', short: 'Answers with something to stand on.',
+    category: 'AI & automation', period: 'Apr to Jun 2026', kind: 'system',
+    summary: 'A LlamaIndex RAG system that finds relevant document context before generating an answer.',
+    role: 'Developer', context: 'A standalone language model does not automatically know what is inside your documents. Cognava connects questions to the material that can answer them.',
+    approach: ['Ingest documents through LlamaIndex.', 'Retrieve content relevant to a natural-language question.', 'Use the retrieved context to generate source-grounded answers.'],
+    outcome: 'Document-grounded question answering, designed to reduce unsupported responses compared with a standalone LLM.',
+    stack: ['LlamaIndex', 'RAG', 'Document ingestion'],
+    nodes: [node('Documents', 'SOURCE', 'Documents provide the knowledge available to the system.'), node('Your question', 'INPUT', 'Ask a question in natural language.'), node('Retrieval engine', 'LLAMAINDEX', 'Find the most relevant content for the question.'), node('Grounded answer', 'OUTPUT', 'Generate an answer using the retrieved document context.')], edges: [[0, 2], [1, 2], [2, 3]],
+  },
+  {
+    slug: 'scrapr', title: 'Scrapr', short: 'From the open web to useful context.',
+    category: 'AI & automation', period: 'Jan to Apr 2026', kind: 'network',
+    summary: 'An AI-driven web scraping platform that chooses sources and evaluates the relevance and sufficiency of collected information.',
+    role: 'Developer', context: 'Collecting a page is only part of the job. The useful question is whether the material actually answers the request.',
+    approach: ['Start with a keyword or URL and let an agent decide which sources to explore.', 'Collect text, images, videos, and documents through browser automation.', 'Evaluate the collected information and return summaries with structured data.'],
+    outcome: 'A research-oriented collection workflow with an agent making relevance and sufficiency decisions.',
+    stack: ['AI agents', 'Browser automation', 'Web scraping'],
+    nodes: [node('Keyword or URL', 'INPUT', 'A keyword or a source URL defines the information request.'), node('Source selection', 'AGENT', 'The agent decides which sites are relevant to explore.'), node('Collect & evaluate', 'RESEARCH', 'Extract multiple content types and assess whether the result is relevant and sufficient.'), node('Structured results', 'OUTPUT', 'Return collected information as a summary and structured data.')],
+  },
+  {
+    slug: 'nutri', title: 'Nutri', short: 'A clearer picture of everyday intake.',
+    category: 'Apps & platforms', period: 'Aug to Sep 2025', kind: 'data',
+    summary: 'Food and drink logging with personalized calorie targets and a running view of daily intake.',
+    role: 'Developer', context: 'Daily tracking is easier to understand when individual entries connect to a personal target.',
+    approach: ['Look up calorie values using a Kaggle nutrition dataset.', 'Calculate a daily target from profile, activity level, and the chosen goal.', 'Update consumed and remaining calorie totals after each food or drink entry.'],
+    outcome: 'A calorie-tracking app connecting daily entries with personalized targets and intake reports.',
+    stack: ['Nutrition dataset', 'Personalized targets', 'Reporting'],
+    nodes: [node('Personal target', 'PROFILE', 'Use gender, height, weight, activity level, and goal to personalize the daily target.'), node('Food & drink', 'LOG', 'Record food and drink intake.'), node('Nutrition lookup', 'DATASET', 'Look up calorie values using a Kaggle nutrition dataset.'), node('Daily balance', 'REPORT', 'Compare consumed calories with the target and update the remaining budget.')],
+  },
+  {
+    slug: 'decentralized-healthcare', title: 'Decentralized Healthcare Multichain Systems', short: 'Health records, with consent at the center.',
+    category: 'Apps & platforms', period: 'Jul to Dec 2024', kind: 'network',
+    summary: 'A client project connecting five healthcare stakeholder interfaces with consent-based, multichain record access.',
+    role: 'Frontend developer · client project', context: 'Patients and care providers need different views of the same healthcare journey, with explicit control over access to records.',
+    approach: ['Build responsive interfaces for hospitals, community health centers, clinics, patients, and government stakeholders.', 'Create dynamic medical forms adapted to provider requirements.', 'Support electronic records, checkup registration, and patient consent management.', 'Integrate smart contracts into a multichain architecture for traceable, consent-based permissions.'],
+    outcome: 'Stakeholder-specific healthcare interfaces connected to a consent-based record-access system.',
+    stack: ['Responsive frontend', 'Dynamic forms', 'Smart contracts', 'Multichain'],
+    nodes: [node('Patient', 'CONSENT', 'View records, register for checkups, and control health-data sharing.'), node('Care providers', 'INTERFACE', 'Tailored interfaces and forms for hospitals, health centers, and clinics.'), node('Permission layer', 'SMART CONTRACT', 'Multichain smart-contract integration enforces consent-based permissions.'), node('Medical records', 'EMR', 'Provide traceable access to electronic health records through the permission system.')], edges: [[0, 2], [1, 2], [2, 3]],
+  },
+  {
+    slug: 'atmakitchen', title: 'AtmaKitchen', short: 'Daily operations, in everyone’s hands.',
+    category: 'Apps & platforms', period: 'Apr to Jun 2024', kind: 'mobile',
+    summary: 'An Android application supporting three operational roles with asynchronous behavior, notifications, and reporting.',
+    role: 'Android developer', context: 'An operational app needs to serve different responsibilities without making every action depend on repeated API consumption.',
+    approach: ['Support Admin, Operational Manager, and User perspectives.', 'Implement asynchronous behavior for the application.', 'Add push notifications, graph charts, and PDF downloads.'],
+    outcome: 'A role-aware Android application for AtmaKitchen business processes.',
+    stack: ['Android', 'Async workflows', 'Push notifications', 'PDF'],
+    nodes: [node('Choose a role', 'ACCESS', 'Admin, Operational Manager, and User have their own perspectives.'), node('Daily operations', 'WORKFLOW', 'Manage the features associated with the AtmaKitchen business process.'), node('Stay informed', 'NOTIFICATIONS', 'Push notifications keep users informed of relevant updates.'), node('Review & export', 'REPORTS', 'Review charts and download reports as PDF files.')],
+  },
+  {
+    slug: 'alumnitreasures', title: 'AlumniTreasures', short: 'One student’s extra. Another’s essential.',
+    category: 'Apps & platforms', period: 'Jan to Apr 2024', kind: 'mobile',
+    summary: 'An Android and iOS app for sharing secondhand items among students, with geolocation and real-time chat.',
+    role: 'Developer · thesis project', context: 'Items that are no longer useful to one student can still be valuable to someone nearby.',
+    approach: ['Build a mobile sharing experience for both Android and iOS.', 'Use geolocation to help students discover items.', 'Enable conversations through real-time chat.'],
+    outcome: 'A student-focused secondhand sharing application with discovery and communication in one experience.',
+    stack: ['Android', 'iOS', 'Geolocation', 'Real-time chat'],
+    nodes: [node('Share an item', 'LISTING', 'Offer a secondhand item to other students.'), node('Discover nearby', 'GEOLOCATION', 'Find useful items through location-aware discovery.'), node('Start a conversation', 'REAL-TIME CHAT', 'Talk with a fellow student about the item.'), node('Give it a new home', 'SHARING', 'Connect students who have items with those who need them.')],
+  },
+  {
+    slug: 'doctor2doctor', title: 'Doctor2Doctor', short: 'Contributing to a product in people’s hands.',
+    category: 'Apps & platforms', period: 'Aug 2023 to Jan 2024', kind: 'mobile',
+    summary: 'React Native frontend contributions during development and production at GUE ECOSYSTEM.',
+    role: 'Frontend engineer · team contributor', context: 'Working on an existing mobile product means collaborating with the team and addressing issues across development and production.',
+    approach: ['Contribute to the Doctor2Doctor mobile frontend using React Native.', 'Work within an agile workflow using Atlassian tools.', 'Trace and resolve bugs identified by QA during development and production.'],
+    outcome: 'Frontend development and QA-driven fixes for the Doctor2Doctor mobile application.',
+    stack: ['React Native', 'Atlassian', 'Agile', 'QA collaboration'],
+    nodes: [node('Team backlog', 'COLLABORATION', 'Coordinate development work within the team’s agile workflow.'), node('Mobile frontend', 'REACT NATIVE', 'Contribute to the application’s frontend.'), node('QA feedback', 'QUALITY', 'Trace and resolve issues reported by the QA team.'), node('Production support', 'DELIVERY', 'Contribute fixes during development and production stages.')],
+  },
+  {
+    slug: 'gofit', title: 'GoFit', short: 'One business, connected across screens.',
+    category: 'Apps & platforms', period: 'Jan to Jun 2023', kind: 'network',
+    summary: 'A fitness business platform spanning a role-based web application and an Android companion.',
+    role: 'Web & Android developer', context: 'Staff, instructors, and members interact with different parts of a fitness business.',
+    approach: ['Build a Vue and Vuetify web application backed by Laravel for Admin, Cashier, and Manager roles.', 'Build an Android application in Kotlin for Manager, Member, and Instructor roles.', 'Connect the interfaces to the business processes each role needs.'],
+    outcome: 'Complementary web and mobile applications for managing and participating in fitness operations.',
+    stack: ['Vue', 'Vuetify', 'Laravel', 'Kotlin'],
+    nodes: [node('Web workspace', 'VUE', 'Admin, Cashier, and Manager perspectives for business management.'), node('Business services', 'LARAVEL', 'Backend support for the web application’s business processes.'), node('Android companion', 'KOTLIN', 'Mobile workflows for Manager, Member, and Instructor.'), node('Daily fitness work', 'OPERATIONS', 'Role-specific tools across web and mobile interfaces.')],
+  },
+  {
+    slug: 'jogjakost', title: 'JogjaKost', short: 'A mobile toolkit for finding a place.',
+    category: 'Apps & platforms', period: 'Jul to Dec 2022', kind: 'mobile',
+    summary: 'A Kotlin Android app with boarding-house records, API integration, notifications, camera access, and QR scanning.',
+    role: 'Android developer', context: 'A location-oriented mobile application benefits from bringing records and device capabilities into one flow.',
+    approach: ['Develop boarding-house CRUD features and their API integration.', 'Contribute Firebase Messaging push notifications.', 'Integrate camera access and QR scanning alongside supporting Android libraries.'],
+    outcome: 'An Android application combining record management, notifications, and native device features.',
+    stack: ['Kotlin', 'Firebase Messaging', 'REST API', 'QR scanning'],
+    nodes: [node('Kost records', 'CONTENT', 'Create, read, update, and delete boarding-house records.'), node('Connected app', 'API', 'Connect the Android interface to the supporting API.'), node('Camera & QR', 'DEVICE', 'Use native camera access and QR scanning.'), node('Notifications', 'FIREBASE', 'Receive updates through Firebase Messaging.')],
+  },
+  {
+    slug: 'atmalibrary', title: 'AtmaLibrary', short: 'Library workflows, on the web.',
+    category: 'Apps & platforms', period: 'Jul to Dec 2022', kind: 'system',
+    summary: 'A PHP content management system and Vue website for library and account workflows.',
+    role: 'Web developer', context: 'Library operations and reader-facing account features need connected administrative and public interfaces.',
+    approach: ['Develop PHP CMS features for book returns and profile management.', 'Build Vue interfaces for book returns, profiles, and destinations.', 'Implement login and registration pages.'],
+    outcome: 'Administrative and reader-facing web features for library and account management.',
+    stack: ['PHP', 'Vue', 'CMS'],
+    nodes: [node('Reader account', 'ACCESS', 'Login, registration, and profile management.'), node('Library website', 'VUE', 'Reader-facing library and book-return features.'), node('Content management', 'PHP', 'Administrative features for book returns and profiles.'), node('Library workflow', 'OPERATIONS', 'Support the movement between reader tasks and administration.')],
+  },
+  {
+    slug: 'clean-fresh-laundry', title: 'Clean Fresh Laundry', short: 'The foundations of everyday software.',
+    category: 'Apps & platforms', period: 'Jan to Jun 2022', kind: 'system',
+    summary: 'A Java desktop application using MVC to manage employees, customers, and laundry transactions.',
+    role: 'Developer · team contributor', context: 'A small operational application is a practical place to connect object-oriented programming with a real business workflow.',
+    approach: ['Contribute to a Java desktop application with the team.', 'Use the Model-View-Controller pattern to organize the application.', 'Build features around employees, customers, and transactions.'],
+    outcome: 'A team-built desktop application for core laundry operations.',
+    stack: ['Java', 'MVC', 'Desktop'],
+    nodes: [node('Employees', 'PEOPLE', 'Manage employee information within the application.'), node('Customers', 'RECORDS', 'Maintain customer information for laundry operations.'), node('Transactions', 'WORKFLOW', 'Handle the transaction features of the desktop application.'), node('MVC structure', 'JAVA', 'Separate the model, view, and controller responsibilities.')],
+  },
+];
+
+export const categories = ['All work', 'AI & automation', 'Apps & platforms', 'Creative'];

@@ -1,0 +1,32 @@
+---
+import '../styles/global.css';
+const { title = 'Calvin Andrean, AI engineer', page = 'home', description = 'Calvin Andrean is an AI engineer who builds document readers, agents and knowledge systems.' } = Astro.props;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta property="og:title" content={title} /><meta property="og:description" content={description} /><meta property="og:type" content="website" />
+    <title>{title}</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ff5a36'/%3E%3Crect x='14' y='7' width='4' height='18' rx='1' fill='%2312261d'/%3E%3C/svg%3E" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <canvas id="stage" aria-hidden="true"></canvas>
+    <header class="nav"><a href="/">Calvin Andrean</a><nav aria-label="Main"><ul><li><a href="/#projects" aria-current={page === 'work' ? 'page' : undefined}>Work</a></li><li><a href="/#about">About</a></li><li><a href="/#contact">Contact</a></li></ul></nav></header>
+    <main id="main"><slot /></main>
+    <script>
+      import { start } from '../scripts/engine';
+      start();
+      const dark = [...document.querySelectorAll('[data-dark]')];
+      const io = new IntersectionObserver(es => es.forEach(e => document.body.classList.toggle('on-dark', e.isIntersecting)), { rootMargin: '-4% 0px -95% 0px' });
+      dark.forEach(d => io.observe(d));
+      document.querySelector<HTMLFormElement>('.prompt')?.addEventListener('submit', e => {
+        e.preventDefault();
+        const text = new FormData(e.target as HTMLFormElement).get('prompt');
+        location.href = `mailto:calvinandrean456@gmail.com?subject=${encodeURIComponent('Hello Calvin')}&body=${encodeURIComponent(String(text))}`;
+      });
+    </script>
+  </body>
+</html>

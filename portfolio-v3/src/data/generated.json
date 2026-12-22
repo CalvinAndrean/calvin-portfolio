@@ -1,0 +1,486 @@
+{
+ "ids": {
+  "I": [
+   40
+  ],
+  "teach": [
+   5113
+  ],
+  "software": [
+   4305
+  ],
+  "to": [
+   316
+  ],
+  "explain": [
+   16644
+  ],
+  "itself": [
+   8807
+  ],
+  "read": [
+   1729
+  ],
+  "any": [
+   1062
+  ],
+  "form": [
+   1625
+  ],
+  "plan": [
+   3496
+  ],
+  "the": [
+   290
+  ],
+  "tests": [
+   10742
+  ],
+  "find": [
+   1646
+  ],
+  "answer": [
+   6052
+  ],
+  "split": [
+   12648
+  ],
+  "bill": [
+   6713
+  ]
+ },
+ "map": [
+  {
+   "slug": "system-documentation",
+   "title": "System Documentation Automation",
+   "category": "AI & automation",
+   "pos": [
+    0.3471,
+    0.3792,
+    -0.4166
+   ],
+   "near": [
+    [
+     13,
+     0.067
+    ],
+    [
+     3,
+     0.057
+    ],
+    [
+     7,
+     0.051
+    ]
+   ]
+  },
+  {
+   "slug": "customs-document-reader",
+   "title": "Customs Document Reader",
+   "category": "AI & automation",
+   "pos": [
+    0.5725,
+    -0.9356,
+    0.1821
+   ],
+   "near": [
+    [
+     2,
+     0.158
+    ],
+    [
+     7,
+     0.049
+    ],
+    [
+     0,
+     0.045
+    ]
+   ]
+  },
+  {
+   "slug": "document-ocr-platform",
+   "title": "Document OCR Platform",
+   "category": "AI & automation",
+   "pos": [
+    0.618,
+    -1,
+    0.2173
+   ],
+   "near": [
+    [
+     1,
+     0.158
+    ],
+    [
+     5,
+     0.063
+    ],
+    [
+     6,
+     0.061
+    ]
+   ]
+  },
+  {
+   "slug": "sop-agent",
+   "title": "SOP Agent",
+   "category": "AI & automation",
+   "pos": [
+    0.5461,
+    0.9342,
+    0.507
+   ],
+   "near": [
+    [
+     7,
+     0.112
+    ],
+    [
+     8,
+     0.074
+    ],
+    [
+     5,
+     0.068
+    ]
+   ]
+  },
+  {
+   "slug": "branch-automation",
+   "title": "Branch Automation",
+   "category": "AI & automation",
+   "pos": [
+    0.1564,
+    0.143,
+    -0.7703
+   ],
+   "near": [
+    [
+     13,
+     0.047
+    ],
+    [
+     6,
+     0.032
+    ],
+    [
+     11,
+     0.025
+    ]
+   ]
+  },
+  {
+   "slug": "finly",
+   "title": "Finly",
+   "category": "AI & automation",
+   "pos": [
+    0.3692,
+    0.1273,
+    0.3604
+   ],
+   "near": [
+    [
+     3,
+     0.068
+    ],
+    [
+     2,
+     0.063
+    ],
+    [
+     7,
+     0.055
+    ]
+   ]
+  },
+  {
+   "slug": "ai-content-creation",
+   "title": "AI Content Creation",
+   "category": "Creative",
+   "pos": [
+    0.2334,
+    -0.182,
+    -0.3635
+   ],
+   "near": [
+    [
+     2,
+     0.061
+    ],
+    [
+     8,
+     0.035
+    ],
+    [
+     4,
+     0.032
+    ]
+   ]
+  },
+  {
+   "slug": "cognava",
+   "title": "Cognava",
+   "category": "AI & automation",
+   "pos": [
+    0.7364,
+    0.5211,
+    0.4271
+   ],
+   "near": [
+    [
+     3,
+     0.112
+    ],
+    [
+     8,
+     0.056
+    ],
+    [
+     5,
+     0.055
+    ]
+   ]
+  },
+  {
+   "slug": "scrapr",
+   "title": "Scrapr",
+   "category": "AI & automation",
+   "pos": [
+    0.3201,
+    0.4651,
+    0.2039
+   ],
+   "near": [
+    [
+     3,
+     0.074
+    ],
+    [
+     7,
+     0.056
+    ],
+    [
+     14,
+     0.046
+    ]
+   ]
+  },
+  {
+   "slug": "nutri",
+   "title": "Nutri",
+   "category": "Apps & platforms",
+   "pos": [
+    -0.0024,
+    -0.1077,
+    -0.2531
+   ],
+   "near": [
+    [
+     1,
+     0.023
+    ],
+    [
+     11,
+     0.023
+    ],
+    [
+     5,
+     0.02
+    ]
+   ]
+  },
+  {
+   "slug": "decentralized-healthcare",
+   "title": "Decentralized Healthcare Multichain Systems",
+   "category": "Apps & platforms",
+   "pos": [
+    -0.3394,
+    0.0122,
+    -0.2212
+   ],
+   "near": [
+    [
+     15,
+     0.075
+    ],
+    [
+     16,
+     0.057
+    ],
+    [
+     14,
+     0.054
+    ]
+   ]
+  },
+  {
+   "slug": "atmakitchen",
+   "title": "AtmaKitchen",
+   "category": "Apps & platforms",
+   "pos": [
+    -1,
+    0.0332,
+    0.2609
+   ],
+   "near": [
+    [
+     14,
+     0.16
+    ],
+    [
+     15,
+     0.147
+    ],
+    [
+     17,
+     0.054
+    ]
+   ]
+  },
+  {
+   "slug": "alumnitreasures",
+   "title": "AlumniTreasures",
+   "category": "Apps & platforms",
+   "pos": [
+    -0.1558,
+    -0.4625,
+    0.22
+   ],
+   "near": [
+    [
+     14,
+     0.041
+    ],
+    [
+     2,
+     0.04
+    ],
+    [
+     1,
+     0.038
+    ]
+   ]
+  },
+  {
+   "slug": "doctor2doctor",
+   "title": "Doctor2Doctor",
+   "category": "Apps & platforms",
+   "pos": [
+    -0.0631,
+    0.2089,
+    -1
+   ],
+   "near": [
+    [
+     0,
+     0.067
+    ],
+    [
+     4,
+     0.047
+    ],
+    [
+     15,
+     0.039
+    ]
+   ]
+  },
+  {
+   "slug": "gofit",
+   "title": "GoFit",
+   "category": "Apps & platforms",
+   "pos": [
+    -0.9812,
+    -0.0541,
+    0.3302
+   ],
+   "near": [
+    [
+     11,
+     0.16
+    ],
+    [
+     16,
+     0.101
+    ],
+    [
+     15,
+     0.084
+    ]
+   ]
+  },
+  {
+   "slug": "jogjakost",
+   "title": "JogjaKost",
+   "category": "Apps & platforms",
+   "pos": [
+    -0.8249,
+    0.2612,
+    0.2053
+   ],
+   "near": [
+    [
+     11,
+     0.147
+    ],
+    [
+     14,
+     0.084
+    ],
+    [
+     10,
+     0.075
+    ]
+   ]
+  },
+  {
+   "slug": "atmalibrary",
+   "title": "AtmaLibrary",
+   "category": "Apps & platforms",
+   "pos": [
+    -0.2592,
+    -0.0616,
+    0.1158
+   ],
+   "near": [
+    [
+     14,
+     0.101
+    ],
+    [
+     10,
+     0.057
+    ],
+    [
+     2,
+     0.035
+    ]
+   ]
+  },
+  {
+   "slug": "clean-fresh-laundry",
+   "title": "Clean Fresh Laundry",
+   "category": "Apps & platforms",
+   "pos": [
+    -0.2732,
+    -0.282,
+    -0.0053
+   ],
+   "near": [
+    [
+     11,
+     0.054
+    ],
+    [
+     14,
+     0.051
+    ],
+    [
+     2,
+     0.033
+    ]
+   ]
+  }
+ ]
+}

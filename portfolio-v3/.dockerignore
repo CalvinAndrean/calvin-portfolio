@@ -1,0 +1,5 @@
+node_modules
+dist
+.astro
+mockup
+.DS_Store

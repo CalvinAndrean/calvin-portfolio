@@ -1,0 +1,69 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Roles from '../components/Roles.astro';
+import Finly from '../components/Finly.astro';
+import data from '../data/generated.json';
+const verbs = ['explain itself', 'read any form', 'plan the tests', 'find the answer', 'split the bill'];
+const about = 'I like the messy part. Customs forms in every format, code nobody has time to document, a message that just says “tj”. I build the systems that turn them into something people can use.';
+const colors = ['var(--butter)', 'var(--sky)', 'var(--pink)', '#ff8f75', '#8fdcb8'];
+---
+<Layout>
+  <section class="hero" data-scene="hero" data-bg="#ffa9cf"><div class="pin">
+    <h1 class="d">I teach software to explain itself</h1>
+    <div class="hero-foot fade">
+      <div><p class="lede">I’m Calvin, an AI engineer. I build document readers, agents and knowledge systems for everyday work.</p><a class="btn" href="#work">See the work</a></div>
+      <div class="sampler">
+        <label for="temperature">Temperature <output id="temp-out">0.7</output></label>
+        <input id="temperature" type="range" min="0" max="2" step="0.1" value="0.7" />
+        <ul>{verbs.map(v => <li><button type="button" data-verb>{v}<b></b></button></li>)}</ul>
+      </div>
+    </div>
+    <div class="tokenised"><h2 class="d">A model sees<br />numbers.</h2><p class="lede">These are the real token IDs for that sentence. My job is everything between them and a useful answer.</p></div>
+  </div></section>
+
+  <section class="know" id="work" data-scene="know" data-bg="#c9b8ff" aria-label="System Documentation Automation"><div class="pin">
+    <div class="step is-on" data-step><h2 class="d">Nobody had time to write it down</h2><p class="lede">Every sprint, 12 to 20 features changed how our product worked. The only complete record was the code.</p></div>
+    <div class="step" data-step><h2 class="d">So the system writes it</h2><p class="lede">High-level docs for the business. Low-level docs for the people building it. An estimated 3 to 5 developer hours a sprint became less than 45 minutes.</p></div>
+    <div class="step" data-step><h2 class="d">Then it remembers</h2><p class="lede">Vector search finds what sounds similar. A graph finds what is actually related. Good answers need both.</p></div>
+    <div class="step step-roles" data-step><h2 class="d">Now anyone can ask</h2><Roles /><a class="btn" href="/work/system-documentation/">Open the project</a></div>
+  </div></section>
+
+  <section class="read" data-scene="read" data-bg="#ffc933"><div class="pin split">
+    <span class="d verb" aria-hidden="true">read</span>
+    <h2 class="d">Every customs format, one reader</h2>
+    <p class="lede">Import and export documents never look alike. I led the build of a reader that gets 93% right overall. The red tiles are the other 7%.</p>
+    <a class="btn" href="/work/customs-document-reader/">Open the reader</a>
+  </div></section>
+
+  <section class="fix" data-scene="fix" data-bg="#e9f1ee"><div class="pin split">
+    <output id="issues" class="d" aria-label="5,765 issues reduced to zero">5,765</output>
+    <h2 class="d">code issues left</h2>
+    <p class="lede">One tile for every issue SonarQube found in a repository I refactored. Keep scrolling until it’s clean.</p>
+  </div></section>
+
+  <Finly />
+
+  <section class="map" id="projects" data-scene="map" data-bg="#0e4a34" data-dark><div class="pin">
+    <div><h2 class="d">Everything, sorted by meaning</h2><p class="lede">All 18 projects, placed by how similar their descriptions are. Pick one to open it.</p></div>
+    <div class="map-now"><a id="map-name" class="d" href="/work/system-documentation/">System Documentation Automation</a><p id="map-near"></p></div>
+    <nav class="sr" aria-label="All projects"><ul>{data.map.map(m => <li><a href={`/work/${m.slug}/`}>{m.title}</a></li>)}</ul></nav>
+  </div></section>
+
+  <section class="about" id="about" data-scene="about" data-bg="#e9f1ee">
+    <p class="big">{about.split(' ').map((w, i) => <><span class="t" style={`--c:${colors[(i * 3) % 5]}`}>{w}</span>{' '}</>)}</p>
+    <div class="me">
+      <div class="portrait"><img src="/img/calvin.webp" width="610" height="620" alt="Calvin Andrean" loading="lazy" /><span class="key d" aria-hidden="true">Calvin</span></div>
+      <div class="jobs">
+        <div><h3 class="d">MOSTRANS Global Digilog</h3><p>AI engineering since August 2024. Knowledge systems, agents, two OCR projects as tech lead, and freight integrations.</p></div>
+        <div><h3 class="d">GUE Ecosystem</h3><p>Frontend engineer, August 2023 to January 2024. React Native work on Doctor2Doctor.</p></div>
+        <div><h3 class="d">Universitas Atma Jaya Yogyakarta</h3><p>Computer science, cum laude. President of the student association, 2021 to 2022.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="contact" id="contact" data-scene="contact" data-bg="#ff5a36" data-words="your|turn"><div class="pin">
+    <h2 class="sr">Your turn. Write to me.</h2>
+    <form class="prompt"><label class="sr" for="prompt">Your message</label><input id="prompt" name="prompt" placeholder="Teach my software to…" autocomplete="off" required /><button class="btn">Send</button></form>
+    <div class="links"><a href="mailto:calvinandrean456@gmail.com">calvinandrean456@gmail.com</a><a href="https://www.linkedin.com/in/calvinandrean/">LinkedIn</a><a href="https://github.com/CalvinAndrean">GitHub</a><a href="https://www.instagram.com/clvnand/">Instagram</a></div>
+  </div></section>
+</Layout>

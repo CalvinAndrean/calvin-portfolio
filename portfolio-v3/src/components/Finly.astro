@@ -1,0 +1,41 @@
+---
+const modes = ['Text', 'Photo', 'Voice', 'Split'];
+---
+<section class="finly" data-scene="finly" data-bg="#a9d2ff" id="finly">
+  <div class="finly-copy">
+    <h2 class="d">Finly listens to how you actually spend</h2>
+    <p class="lede">A finance assistant that lives in WhatsApp. Text it, send a receipt, talk to it, or let it split the bill.</p>
+    <div class="modes" role="group" aria-label="Choose an input">{modes.map((m, i) => <button type="button" data-mode aria-pressed={i === 0 ? 'true' : 'false'}>{m}</button>)}</div>
+    <p class="small">Message text is masked before it reaches the language model, and transactions are encrypted before they are stored.</p>
+    <a class="btn" href="/work/finly/">Open Finly</a>
+  </div>
+  <div class="demo" aria-live="polite">
+    <div class="chat">
+      <div class="bubble" data-in><p><mark>tj</mark> <mark>3500</mark>, <mark>kopi</mark> <mark>18rb</mark></p></div>
+      <div class="bubble photo" data-in hidden><div class="receipt"><b>WARUNG</b><span>Nasi goreng <i>22.000</i></span><span>Es teh <i>5.000</i></span><span class="tot">Total <i>27.000</i></span></div></div>
+      <div class="bubble" data-in hidden><div class="wave" aria-hidden="true">{Array.from({ length: 30 }, (_, i) => <i style={`--h:${(18 + Math.abs(Math.sin(i * 1.7) * Math.cos(i * .6)) * 82).toFixed(0)}%`}></i>)}</div><p class="said">“<mark>bensin</mark> <mark>lima puluh ribu</mark>”</p></div>
+      <div class="bubble" data-in hidden><p><mark>makan malam</mark> <mark>240rb</mark>, split <mark>4 orang</mark></p></div>
+    </div>
+    <ul class="ledger" data-out><li style="--c:var(--butter)"><b>Transjakarta</b><span>Transportation</span><i>3,500</i></li><li style="--c:var(--pink)"><b>Coffee</b><span>Food and drink</span><i>18,000</i></li></ul>
+    <ul class="ledger" data-out hidden><li style="--c:var(--butter)"><b>Fried rice</b><span>Food and drink</span><i>22,000</i></li><li style="--c:var(--pink)"><b>Iced tea</b><span>Food and drink</span><i>5,000</i></li></ul>
+    <ul class="ledger" data-out hidden><li style="--c:#ff8f75"><b>Fuel</b><span>Transportation</span><i>50,000</i></li></ul>
+    <ul class="ledger four" data-out hidden>{['You', 'Ayu', 'Bima', 'Rara'].map((n, i) => <li style={`--c:${['#fff', 'var(--butter)', 'var(--pink)', '#8fdcb8'][i]}`}><b>{n}</b><span>Dinner</span><i>60,000</i></li>)}</ul>
+    <p class="note">Simulated conversation. Amounts in rupiah.</p>
+  </div>
+</section>
+<script>
+  import { gsap } from 'gsap';
+  const all = (s: string) => [...document.querySelectorAll<HTMLElement>(s)], ins = all('[data-in]'), outs = all('[data-out]'), btns = all('[data-mode]'), root = document.querySelector('.finly')!;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches; let tl: gsap.core.Timeline | undefined, cur = 0, touched = false, visible = false;
+  const play = (i: number) => {
+    cur = i; tl?.progress(1).kill(); btns.forEach((b, k) => b.setAttribute('aria-pressed', String(k === i))); [ins, outs].forEach(g => g.forEach((el, k) => { el.hidden = k !== i; }));
+    if (reduce) return;
+    const marks = ins[i].querySelectorAll('mark'), bars = ins[i].querySelectorAll('.wave i');
+    tl = gsap.timeline({ onComplete: () => { if (!touched && visible) play((cur + 1) % 4); } }).from(ins[i], { y: 50, scale: .8, opacity: 0, duration: .6, ease: 'back.out(1.7)' });
+    if (bars.length) tl.from(bars, { scaleY: .1, duration: .35, stagger: .03, ease: 'back.out(3)' }, '<.2');
+    if (marks.length) tl.fromTo(marks, { backgroundSize: '0% 100%' }, { backgroundSize: '100% 100%', duration: .35, stagger: .14, ease: 'power2.out' }, '>-.1');
+    tl.from(outs[i].children, { y: -110, rotation: k => (k % 2 ? 9 : -9), scale: .7, opacity: 0, duration: .75, stagger: .12, ease: 'back.out(1.5)' }, '>-.05').to({}, { duration: 2.6 });
+  };
+  btns.forEach((b, i) => b.addEventListener('click', () => { touched = true; play(i); }));
+  new IntersectionObserver(([e]) => { const was = visible; visible = e.isIntersecting; if (visible && !was && !touched) play(cur); }, { threshold: .35 }).observe(root);
+</script>

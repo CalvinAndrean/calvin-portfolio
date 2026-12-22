@@ -1,0 +1,25 @@
+---
+const qa = [
+  ['Happy flow', ['Field accuracy is at least 93% on the regression set', 'A 10-page PDF finishes within 30 seconds']],
+  ['Edge cases', ['50 documents arrive at once and none are lost', 'A rotated, low-resolution scan is flagged for review']],
+  ['Negative cases', ['A GPU fails mid-job and the job retries on the other', 'A corrupt file is rejected with a clear error']],
+] as const;
+---
+<div class="roles">
+  <div class="tabs" role="tablist" aria-label="Choose a role">
+    {['QA', 'Product', 'Developer'].map((r, i) => <button type="button" role="tab" id={`tab-${i}`} aria-controls={`panel-${i}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i ? -1 : 0} data-role>{r}</button>)}
+  </div>
+  <div id="panel-0" role="tabpanel" aria-labelledby="tab-0" data-panel>
+    <p class="ask">“Improve OCR accuracy with an additional GPU.” What should we test?</p>
+    <div class="cases">{qa.map(([h, l]) => <div><h4>{h}</h4><ul>{l.map(t => <li>{t}</li>)}</ul></div>)}</div>
+  </div>
+  <div id="panel-1" role="tabpanel" aria-labelledby="tab-1" data-panel hidden>
+    <p class="ask">“As a customs officer, I want blurry scans flagged, so I can check them first.”</p>
+    <div class="cases"><div><h4>Project charter</h4><ul><li>Goal, scope and success measure for flagged scans</li></ul></div><div><h4>Developer requirements</h4><ul><li>Score scan quality on upload</li><li>Show a review queue, lowest quality first</li></ul></div><div><h4>Tasks</h4><ul><li>Add the quality score to the document record</li><li>Build the queue and its empty state</li></ul></div></div>
+  </div>
+  <div id="panel-2" role="tabpanel" aria-labelledby="tab-2" data-panel hidden>
+    <p class="ask">“What else changes if I edit how a shipment is cancelled?”</p>
+    <div class="cases"><div><h4>From the high-level docs</h4><ul><li>Who can cancel, and what the customer sees next</li></ul></div><div><h4>From the low-level docs</h4><ul><li>The endpoints, tables and flows that depend on it</li></ul></div><div><h4>Where it shows up</h4><ul><li>Inside the developer’s own tools, through an MCP server</li></ul></div></div>
+  </div>
+  <p class="note">Illustrative examples, not real company data.</p>
+</div>
